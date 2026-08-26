@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>LEXGRAPH — Login</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet"/>
+<link href="assets/lex.css" rel="stylesheet"/>
+<script src="assets/lex.js"></script>
+</head>
+<body class="min-h-screen flex flex-col bg-background-light text-text-ink selection:bg-primary selection:text-surface">
+
+<main class="ml-16 flex-1 flex items-center justify-center pt-40 pb-24 px-8 lg:px-16">
+  <div class="relative bg-surface border-4 border-text-ink shadow-[16px_16px_0px_0px_#000000] p-8 md:p-12 w-full max-w-[560px] -rotate-1">
+
+    <span class="absolute -top-5 -right-5 inline-flex items-center gap-2 px-4 py-2 bg-primary border-4 border-text-ink text-xs font-bold text-surface uppercase tracking-widest shadow-[4px_4px_0px_0px_#000000] rotate-12">
+      <span class="material-symbols-outlined text-[16px]">lock</span> SECURE_NODE
+    </span>
+
+    <span class="inline-block bg-text-ink text-surface px-3 py-1 text-xs font-bold uppercase tracking-widest mb-6">ACCESS_TERMINAL</span>
+    <h1 class="font-heading text-5xl md:text-[56px] font-black uppercase tracking-tighter leading-[0.95] mb-3">Enter the archive.</h1>
+    <p class="font-mono text-sm uppercase font-bold text-muted tracking-tight mb-10">System auth required</p>
+
+    <form id="login-form" class="space-y-6">
+      <div class="space-y-2">
+        <label for="email" class="block font-mono text-xs font-bold uppercase tracking-widest">NODE_ID / EMAIL</label>
+        <input id="email" type="email" required placeholder="ENTER CREDENTIALS"
+          class="w-full bg-surface border-2 border-text-ink p-4 font-mono text-sm uppercase font-bold tracking-tight placeholder:text-muted focus:outline-none focus:border-primary transition-colors"/>
+      </div>
+      <div class="space-y-2">
+        <label for="password" class="block font-mono text-xs font-bold uppercase tracking-widest">SECURITY_KEY</label>
+        <input id="password" type="password" required placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"
+          class="w-full bg-surface border-2 border-text-ink p-4 font-mono text-sm uppercase font-bold tracking-tight placeholder:text-muted focus:outline-none focus:border-primary transition-colors"/>
+      </div>
+      <button type="submit"
+        class="w-full bg-text-ink text-surface p-5 font-black uppercase tracking-widest border-2 border-text-ink hover:bg-primary hover:border-primary transition-colors">
+        Authenticate
+      </button>
+    </form>
+
+    <div class="mt-8 pt-6 border-t-2 border-text-ink/20 flex flex-col md:flex-row justify-between items-center gap-4">
+      <a href="signup.html" class="font-mono text-xs font-black uppercase tracking-widest text-primary hover:text-text-ink">New here? Create account &rarr;</a>
+      <a href="#" class="font-mono text-xs font-bold uppercase tracking-widest text-muted hover:text-text-ink">RECOVER_KEY</a>
+    </div>
+  </div>
+</main>
+
+<script>
+  document.getElementById("login-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    location.href = "persona.html";
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>LEXGRAPH — Graph Explorer</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet"/>
+<link href="assets/lex.css" rel="stylesheet"/>
+<script src="assets/lex.js"></script>
+</head>
+<body class="min-h-screen flex flex-col bg-background-light text-text-ink selection:bg-primary selection:text-surface">
+
+<main class="ml-16 flex-1 flex flex-col pt-36 pb-12 px-8 lg:px-12">
+  <div class="w-full max-w-[1600px] mx-auto flex-1 flex flex-col">
+
+    <div class="flex flex-wrap items-end justify-between gap-6 mb-8">
+      <h1 class="font-heading text-5xl md:text-6xl font-black uppercase tracking-tighter leading-[0.9] border-l-[12px] border-primary pl-6">Explore the graph.</h1>
+      <input id="filter" type="text" placeholder="FILTER NODES&hellip;"
+        class="w-full md:w-80 bg-surface border-2 border-text-ink p-3 font-mono text-xs uppercase font-black tracking-widest placeholder:text-muted focus:outline-none focus:border-primary transition-colors"/>
+    </div>
+
+    <!-- Legend -->
+    <div class="flex flex-wrap gap-3 mb-6">
+      <span class="inline-flex items-center gap-2 border-2 border-text-ink px-3 py-1 font-mono text-[11px] font-black uppercase tracking-widest"><span class="w-3 h-3 bg-text-ink"></span> Statute</span>
+      <span class="inline-flex items-center gap-2 border-2 border-text-ink px-3 py-1 font-mono text-[11px] font-black uppercase tracking-widest"><span class="w-3 h-3 bg-muted"></span> Definition</span>
+      <span class="inline-flex items-center gap-2 border-2 border-text-ink px-3 py-1 font-mono text-[11px] font-black uppercase tracking-widest"><span class="w-3 h-3 bg-primary"></span> Verified source</span>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8 flex-1">
+      <!-- Canvas -->
+      <div class="lg:col-span-3 relative bg-surface border-4 border-text-ink min-h-[520px]">
+        <svg id="svg" viewBox="0 0 900 600" class="w-full h-full block">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#000000"></path>
+            </marker>
+          </defs>
+          <g id="view"></g>
+        </svg>
+        <!-- Controls -->
+        <div class="absolute bottom-0 left-0 flex">
+          <button data-zoom="in" class="size-12 bg-text-ink text-surface font-black text-xl hover:bg-primary transition-colors">+</button>
+          <button data-zoom="out" class="size-12 bg-text-ink text-surface font-black text-xl border-l-2 border-surface hover:bg-primary transition-colors">&minus;</button>
+          <button data-zoom="reset" class="h-12 px-4 bg-text-ink text-surface font-black text-xs uppercase tracking-widest border-l-2 border-surface hover:bg-primary transition-colors">Reset view</button>
+        </div>
+      </div>
+
+      <!-- Node detail -->
+      <aside class="bg-surface border-4 border-text-ink p-6 self-start lg:sticky lg:top-36">
+        <h2 class="font-heading text-2xl font-black uppercase tracking-tighter border-b-4 border-text-ink pb-4 mb-6 flex items-center gap-2">
+          <span class="material-symbols-outlined">hub</span> Node detail
+        </h2>
+        <div id="detail">
+          <p class="font-mono text-xs uppercase tracking-widest text-muted">Select a node on the canvas.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<script>
+(function () {
+  var NODES = [
+    { id: "chx",  label: "CHAPTER X",           type: "statute",    x: 150, y: 90,  page: 140, text: "Of Contempts of the Lawful Authority of Public Servants. Groups sections 172 to 190 of the code." },
+    { id: "s187", label: "§ 187",          type: "statute",    x: 150, y: 300, page: 141, text: "Omission to assist public servant when bound by law to give assistance." },
+    { id: "s188", label: "§ 188",          type: "verified",   x: 430, y: 200, page: 142, text: "Disobedience to order duly promulgated by public servant. Punishable with simple imprisonment up to one month, or fine up to two hundred rupees, or both." },
+    { id: "ps",   label: "PUBLIC SERVANT",      type: "definition", x: 430, y: 430, page: 118, text: "Any person in the service or pay of the Government, or remunerated by fees or commission for the performance of a public duty." },
+    { id: "obs",  label: "OBSTRUCTION",         type: "definition", x: 700, y: 100, page: 142, text: "Conduct that causes, or tends to cause, obstruction, annoyance or injury to a person lawfully employed." },
+    { id: "pen",  label: "PENALTY",             type: "verified",   x: 700, y: 300, page: 143, text: "Simple imprisonment up to one month, or fine up to two hundred rupees, or both." },
+    { id: "scc",  label: "SMALL CLAIMS COURT",  type: "definition", x: 700, y: 500, page: 201, text: "Forum of first instance for recovery of the fine where the amount claimed falls under the prescribed limit." }
+  ];
+  var EDGES = [
+    ["chx", "s187", "CONTAINS"], ["chx", "s188", "CONTAINS"],
+    ["s188", "ps", "REFERS TO"], ["s188", "obs", "REQUIRES"],
+    ["s188", "pen", "PUNISHABLE BY"], ["pen", "scc", "ENFORCED IN"],
+    ["s187", "ps", "REFERS TO"]
+  ];
+  var FILL = { statute: "#FFFFFF", definition: "#E5E5E5", verified: "#FF0000" };
+  var byId = {};
+  NODES.forEach(function (n) { byId[n.id] = n; });
+
+  var view = document.getElementById("view");
+  var NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs) {
+    var e = document.createElementNS(NS, tag);
+    Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+    return e;
+  }
+
+  // edges first so nodes paint over them
+  EDGES.forEach(function (e) {
+    var a = byId[e[0]], b = byId[e[1]];
+    var line = el("line", {
+      x1: a.x, y1: a.y, x2: b.x, y2: b.y,
+      stroke: "#000000", "stroke-width": 3, "marker-end": "url(#arrow)",
+      "data-edge": e[0] + "|" + e[1]
+    });
+    view.appendChild(line);
+    var mid = el("text", {
+      x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - 6,
+      "text-anchor": "middle", fill: "#888888",
+      "font-family": "Inter, sans-serif", "font-size": 10, "font-weight": 700, "letter-spacing": "0.08em"
+    });
+    mid.textContent = e[2];
+    view.appendChild(mid);
+  });
+
+  NODES.forEach(function (n) {
+    var w = Math.max(110, n.label.length * 11 + 24), h = 44;
+    var g = el("g", { "data-node": n.id, style: "cursor:pointer" });
+    g.appendChild(el("rect", {
+      x: n.x - w / 2, y: n.y - h / 2, width: w, height: h,
+      fill: FILL[n.type], stroke: "#000000", "stroke-width": 2
+    }));
+    var t = el("text", {
+      x: n.x, y: n.y + 5, "text-anchor": "middle",
+      fill: n.type === "verified" ? "#FFFFFF" : "#000000",
+      "font-family": "Inter, sans-serif", "font-size": 14, "font-weight": 900,
+      "letter-spacing": "-0.02em"
+    });
+    t.textContent = n.label;
+    g.appendChild(t);
+    g.addEventListener("click", function () { select(n.id); });
+    view.appendChild(g);
+  });
+
+  var detail = document.getElementById("detail");
+  function select(id) {
+    var n = byId[id];
+    view.querySelectorAll("[data-node]").forEach(function (g) {
+      var on = g.dataset.node === id;
+      var r = g.querySelector("rect");
+      r.setAttribute("stroke", on ? "#FF0000" : "#000000");
+      r.setAttribute("stroke-width", on ? 4 : 2);
+    });
+    view.querySelectorAll("[data-edge]").forEach(function (l) {
+      var on = l.dataset.edge.split("|").indexOf(id) > -1;
+      l.setAttribute("stroke", on ? "#FF0000" : "#000000");
+      l.setAttribute("marker-end", on ? "url(#arrow)" : "url(#arrow)");
+    });
+    detail.innerHTML =
+      '<span class="inline-block bg-text-ink text-surface px-2 py-1 font-mono text-[10px] font-black uppercase tracking-widest mb-4">' + n.type + "</span>" +
+      '<h3 class="font-heading text-3xl font-black uppercase tracking-tighter mb-4">' + LEX.esc(n.label) + "</h3>" +
+      '<p class="font-medium leading-snug mb-6">' + LEX.esc(n.text) + "</p>" +
+      '<div class="flex items-center gap-3 mb-6">' +
+      '<span class="inline-flex items-center gap-2 px-3 py-1 bg-primary text-surface text-[11px] font-bold uppercase tracking-widest"><span class="material-symbols-outlined text-[14px]">check_circle</span> VERIFIED</span>' +
+      '<span class="font-mono text-[11px] font-black uppercase tracking-widest text-muted">SOURCE PAGE ' + n.page + "</span></div>" +
+      '<a href="chat.html?q=' + encodeURIComponent("Explain " + n.label + " in the Gazette of India") +
+      '" class="block text-center bg-text-ink text-surface p-4 font-black uppercase tracking-widest hover:bg-primary transition-colors">Ask about this &rarr;</a>';
+  }
+  select("s188");
+
+  // filter dims non-matching nodes
+  document.getElementById("filter").addEventListener("input", function (e) {
+    var q = e.target.value.trim().toUpperCase();
+    view.querySelectorAll("[data-node]").forEach(function (g) {
+      var hit = !q || byId[g.dataset.node].label.indexOf(q) > -1;
+      g.setAttribute("opacity", hit ? 1 : 0.15);
+    });
+  });
+
+  // zoom controls
+  var zoom = 1;
+  function apply() {
+    view.setAttribute("transform", "translate(450,300) scale(" + zoom + ") translate(-450,-300)");
+  }
+  document.querySelectorAll("[data-zoom]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var m = b.dataset.zoom;
+      zoom = m === "in" ? Math.min(2.5, zoom * 1.25) : m === "out" ? Math.max(0.5, zoom / 1.25) : 1;
+      apply();
+    });
+  });
+})();
+</script>
+</body>
+</html>

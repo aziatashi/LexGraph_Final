@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>LEXGRAPH — The Record</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet"/>
+<link href="assets/lex.css" rel="stylesheet"/>
+<script src="assets/lex.js"></script>
+</head>
+<body class="min-h-screen flex flex-col bg-background-light text-text-ink selection:bg-primary selection:text-surface">
+
+<main class="ml-16 flex-1 flex flex-col pt-36 pb-16 px-8 lg:px-16">
+  <div class="w-full max-w-[1400px] mx-auto">
+
+    <h1 class="font-heading text-5xl md:text-7xl lg:text-[84px] font-black uppercase tracking-tighter leading-[0.9] border-l-[12px] border-primary pl-8 mb-16">The record.</h1>
+
+    <!-- Filter bar -->
+    <div class="flex flex-wrap items-center gap-3 mb-10">
+      <button data-filter="ALL" class="filter px-5 py-3 text-sm font-bold border-2 border-text-ink hover:bg-primary hover:border-primary hover:text-surface uppercase tracking-tight transition-colors">All</button>
+      <button data-filter="LAWYER" class="filter px-5 py-3 text-sm font-bold border-2 border-text-ink hover:bg-primary hover:border-primary hover:text-surface uppercase tracking-tight transition-colors">Lawyer</button>
+      <button data-filter="STUDENT" class="filter px-5 py-3 text-sm font-bold border-2 border-text-ink hover:bg-primary hover:border-primary hover:text-surface uppercase tracking-tight transition-colors">Student</button>
+      <button data-filter="CITIZEN" class="filter px-5 py-3 text-sm font-bold border-2 border-text-ink hover:bg-primary hover:border-primary hover:text-surface uppercase tracking-tight transition-colors">Citizen</button>
+      <button data-filter="MSME" class="filter px-5 py-3 text-sm font-bold border-2 border-text-ink hover:bg-primary hover:border-primary hover:text-surface uppercase tracking-tight transition-colors">MSME</button>
+      <input id="from" type="date" class="ml-auto bg-surface border-2 border-text-ink p-3 font-mono text-xs uppercase font-black tracking-widest focus:outline-none focus:border-primary"/>
+      <span class="font-mono text-xs font-black uppercase tracking-widest">&rarr;</span>
+      <input id="to" type="date" class="bg-surface border-2 border-text-ink p-3 font-mono text-xs uppercase font-black tracking-widest focus:outline-none focus:border-primary"/>
+    </div>
+
+    <div id="list" class="flex flex-col gap-4"></div>
+
+    <div id="empty" class="hidden text-center py-28 border-4 border-text-ink bg-surface">
+      <p class="font-heading text-4xl md:text-5xl font-black uppercase tracking-tighter mb-8">No queries yet.</p>
+      <a href="chat.html" class="inline-block bg-text-ink text-surface px-8 py-4 font-black uppercase tracking-widest hover:bg-primary transition-colors">Ask your first question &rarr;</a>
+    </div>
+  </div>
+</main>
+
+<script>
+(function () {
+  var SEED = [
+    { q: "What is the penalty for disobeying a public servant's order?", persona: "LAWYER",  at: "2024-05-24T11:05:00Z", a: "Simple imprisonment up to one month, or fine up to ₹200, or both, under § 188." },
+    { q: "Does section 188 apply to a shop kept open during a curfew?",  persona: "MSME",    at: "2024-05-23T16:40:00Z", a: "Yes, where the prohibitory order was lawfully promulgated and the owner had knowledge of it." },
+    { q: "Explain contempt of lawful authority in plain language",        persona: "CITIZEN", at: "2024-05-22T09:12:00Z", a: "Ignoring an order an official had the power to give, when doing so causes trouble for someone doing their job." },
+    { q: "Difference between section 187 and 188",                        persona: "STUDENT", at: "2024-05-21T18:27:00Z", a: "§ 187 punishes failing to assist; § 188 punishes disobeying a promulgated order." }
+  ];
+  var rows = LEX.history().map(function (h) {
+    return { q: h.q, persona: h.persona, at: h.at, a: "Answer traced to The Gazette of India, page 142." };
+  }).concat(SEED);
+
+  var list = document.getElementById("list"), empty = document.getElementById("empty");
+  var active = "ALL";
+
+  function stamp(iso) {
+    var d = new Date(iso);
+    return isNaN(d) ? "—" : d.toISOString().slice(0, 16).replace("T", " ") + " UTC";
+  }
+  function inRange(iso) {
+    var from = document.getElementById("from").value, to = document.getElementById("to").value;
+    if (from && iso.slice(0, 10) < from) return false;
+    if (to && iso.slice(0, 10) > to) return false;
+    return true;
+  }
+  function render() {
+    var shown = rows.filter(function (r) {
+      return (active === "ALL" || r.persona === active) && inRange(r.at);
+    });
+    empty.classList.toggle("hidden", shown.length > 0);
+    list.innerHTML = shown.map(function (r) {
+      return '<a href="chat.html?q=' + encodeURIComponent(r.q) + '" class="group flex flex-wrap items-center gap-4 bg-surface border-2 border-text-ink hover:border-4 p-5 transition-all">' +
+        '<span class="bg-text-ink text-surface px-2 py-1 font-mono text-[11px] font-black uppercase tracking-widest">' + LEX.esc(r.persona) + "</span>" +
+        '<span class="flex-1 min-w-[240px]"><span class="block font-bold leading-snug">' + LEX.esc(r.q) + "</span>" +
+        '<span class="block text-sm text-muted font-medium mt-1">' + LEX.esc(r.a) + "</span></span>" +
+        '<span class="font-mono text-[11px] font-black uppercase tracking-widest text-muted">' + stamp(r.at) + "</span>" +
+        '<span class="material-symbols-outlined text-primary">arrow_forward</span></a>';
+    }).join("");
+  }
+
+  var buttons = document.querySelectorAll(".filter");
+  buttons.forEach(function (b) {
+    b.addEventListener("click", function () {
+      active = b.dataset.filter;
+      buttons.forEach(function (o) {
+        o.classList.toggle("bg-text-ink", o === b);
+        o.classList.toggle("text-surface", o === b);
+      });
+      render();
+    });
+  });
+  buttons[0].click();
+  document.getElementById("from").addEventListener("change", render);
+  document.getElementById("to").addEventListener("change", render);
+})();
+</script>
+</body>
+</html>

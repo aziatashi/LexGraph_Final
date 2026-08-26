@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>LEXGRAPH — Sign Up</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet"/>
+<link href="assets/lex.css" rel="stylesheet"/>
+<script src="assets/lex.js"></script>
+</head>
+<body class="min-h-screen flex flex-col bg-background-light text-text-ink selection:bg-primary selection:text-surface">
+
+<main class="ml-16 flex-1 flex items-center justify-center pt-40 pb-24 px-8 lg:px-16">
+  <div class="relative bg-surface border-4 border-text-ink shadow-[-16px_16px_0px_0px_#FF0000] p-8 md:p-12 w-full max-w-[640px] rotate-1">
+
+    <span class="inline-block bg-text-ink text-surface px-3 py-1 text-xs font-bold uppercase tracking-widest mb-6">NEW_NODE</span>
+    <h1 class="font-heading text-5xl md:text-[56px] font-black uppercase tracking-tighter leading-[0.95] mb-10">Build your case file.</h1>
+
+    <form id="signup-form" class="space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="space-y-2">
+          <label for="name" class="block font-mono text-xs font-bold uppercase tracking-widest">FULL NAME</label>
+          <input id="name" type="text" required placeholder="ENTER NAME"
+            class="w-full bg-surface border-2 border-text-ink p-4 font-mono text-sm uppercase font-bold placeholder:text-muted focus:outline-none focus:border-primary transition-colors"/>
+        </div>
+        <div class="space-y-2">
+          <label for="email" class="block font-mono text-xs font-bold uppercase tracking-widest">EMAIL</label>
+          <input id="email" type="email" required placeholder="ENTER EMAIL"
+            class="w-full bg-surface border-2 border-text-ink p-4 font-mono text-sm uppercase font-bold placeholder:text-muted focus:outline-none focus:border-primary transition-colors"/>
+        </div>
+        <div class="space-y-2">
+          <label for="pw" class="block font-mono text-xs font-bold uppercase tracking-widest">PASSWORD</label>
+          <input id="pw" type="password" required placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"
+            class="w-full bg-surface border-2 border-text-ink p-4 font-mono text-sm uppercase font-bold placeholder:text-muted focus:outline-none focus:border-primary transition-colors"/>
+        </div>
+        <div class="space-y-2">
+          <label for="pw2" class="block font-mono text-xs font-bold uppercase tracking-widest">CONFIRM PASSWORD</label>
+          <input id="pw2" type="password" required placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"
+            class="w-full bg-surface border-2 border-text-ink p-4 font-mono text-sm uppercase font-bold placeholder:text-muted focus:outline-none focus:border-primary transition-colors"/>
+        </div>
+      </div>
+
+      <div class="border-2 border-text-ink p-6">
+        <p class="font-mono text-xs font-black uppercase tracking-widest mb-4">Select your role</p>
+        <div class="flex flex-wrap gap-3">
+          <button type="button" data-persona-pick="LAWYER" class="px-5 py-3 text-sm font-bold border-2 border-text-ink hover:bg-primary hover:border-primary hover:text-surface uppercase tracking-tight transition-colors">Lawyer</button>
+          <button type="button" data-persona-pick="STUDENT" class="px-5 py-3 text-sm font-bold border-2 border-text-ink hover:bg-primary hover:border-primary hover:text-surface uppercase tracking-tight transition-colors">Student</button>
+          <button type="button" data-persona-pick="CITIZEN" class="px-5 py-3 text-sm font-bold border-2 border-text-ink hover:bg-primary hover:border-primary hover:text-surface uppercase tracking-tight transition-colors">Citizen</button>
+          <button type="button" data-persona-pick="MSME" class="px-5 py-3 text-sm font-bold border-2 border-text-ink hover:bg-primary hover:border-primary hover:text-surface uppercase tracking-tight transition-colors">MSME</button>
+        </div>
+        <p class="font-mono text-[11px] uppercase tracking-widest text-muted mt-4">Sets your default dashboard view.</p>
+      </div>
+
+      <label class="flex items-start gap-3 cursor-pointer">
+        <input type="checkbox" required class="mt-1 size-4 border-2 border-text-ink text-primary focus:ring-0 rounded-none"/>
+        <span class="font-mono text-[11px] uppercase tracking-widest text-muted leading-relaxed">I agree to the Indian Bar Council-aligned usage terms</span>
+      </label>
+
+      <button type="submit"
+        class="w-full bg-text-ink text-surface p-5 font-black uppercase tracking-widest border-2 border-text-ink hover:bg-primary hover:border-primary transition-colors">
+        Create access
+      </button>
+    </form>
+
+    <div class="mt-8 pt-6 border-t-2 border-text-ink/20">
+      <a href="login.html" class="font-mono text-xs font-black uppercase tracking-widest text-primary hover:text-text-ink">Already verified? Log in &rarr;</a>
+    </div>
+  </div>
+</main>
+
+<script>
+  document.getElementById("signup-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (document.getElementById("pw").value !== document.getElementById("pw2").value) {
+      alert("PASSWORDS DO NOT MATCH");
+      return;
+    }
+    location.href = "persona.html";
+  });
+</script>
+</body>
+</html>

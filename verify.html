@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>LEXGRAPH — How Verification Works</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet"/>
+<link href="assets/lex.css" rel="stylesheet"/>
+<script src="assets/lex.js"></script>
+</head>
+<body class="min-h-screen flex flex-col bg-background-light text-text-ink selection:bg-primary selection:text-surface">
+
+<main class="ml-16 flex-1 flex flex-col pt-36 pb-16 px-8 lg:px-16">
+  <div class="w-full max-w-[1500px] mx-auto">
+
+    <h1 class="font-heading text-5xl md:text-7xl lg:text-[84px] font-black uppercase tracking-tighter leading-[0.9] border-l-[12px] border-primary pl-8 mb-6">Trust, but verify.</h1>
+    <p class="pl-8 lg:pl-11 text-lg font-medium text-muted max-w-3xl mb-20">Every answer traces back to an exact page and section of the source document &mdash; OCR-aligned, entity-extracted, and checked against the graph before it is shown to you.</p>
+
+    <!-- 4-step process strip -->
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-8">
+      <div class="bg-surface border-4 border-text-ink shadow-[8px_8px_0px_0px_#000000] p-8">
+        <p class="font-heading text-6xl font-black tracking-tighter mb-6" style="-webkit-text-stroke:2px #000; color:transparent;">01</p>
+        <span class="material-symbols-outlined text-4xl text-primary">document_scanner</span>
+        <h2 class="font-heading text-2xl font-black uppercase tracking-tighter mt-4 mb-3">OCR alignment</h2>
+        <p class="font-medium leading-snug">Each page is scanned and cross-checked character by character against the source scan.</p>
+      </div>
+      <div class="bg-surface border-4 border-text-ink shadow-[8px_8px_0px_0px_#000000] p-8">
+        <p class="font-heading text-6xl font-black tracking-tighter mb-6" style="-webkit-text-stroke:2px #000; color:transparent;">02</p>
+        <span class="material-symbols-outlined text-4xl text-primary">account_tree</span>
+        <h2 class="font-heading text-2xl font-black uppercase tracking-tighter mt-4 mb-3">Entity extraction</h2>
+        <p class="font-medium leading-snug">Statutes, sections and definitions are identified and pinned to their page of origin.</p>
+      </div>
+      <div class="bg-surface border-4 border-text-ink shadow-[8px_8px_0px_0px_#000000] p-8">
+        <p class="font-heading text-6xl font-black tracking-tighter mb-6" style="-webkit-text-stroke:2px #000; color:transparent;">03</p>
+        <span class="material-symbols-outlined text-4xl text-primary">hub</span>
+        <h2 class="font-heading text-2xl font-black uppercase tracking-tighter mt-4 mb-3">Graph verification</h2>
+        <p class="font-medium leading-snug">Relationships between entities are checked against the Neo4j graph before an answer is composed.</p>
+      </div>
+      <div class="bg-surface border-4 border-text-ink shadow-[8px_8px_0px_0px_#000000] p-8">
+        <p class="font-heading text-6xl font-black tracking-tighter mb-6" style="-webkit-text-stroke:2px #000; color:transparent;">04</p>
+        <span class="material-symbols-outlined text-4xl text-primary">verified</span>
+        <h2 class="font-heading text-2xl font-black uppercase tracking-tighter mt-4 mb-3">Citation stamp</h2>
+        <p class="font-medium leading-snug">Every answer carries a VERIFIED or OCR ALIGNED tag with the page it was drawn from.</p>
+      </div>
+    </div>
+
+    <!-- Concrete example -->
+    <h2 class="font-heading text-4xl font-black uppercase tracking-tighter mt-24 mb-12 border-l-[12px] border-primary pl-6">What a stamped page looks like</h2>
+
+    <div class="relative flex justify-center py-10">
+      <div class="relative w-full max-w-3xl bg-surface border-4 border-text-ink rotate-2 shadow-[-16px_16px_0px_0px_#FF0000] p-8 lg:p-16">
+        <div class="flex flex-col gap-6 font-mono text-xs md:text-sm text-justify leading-relaxed">
+          <h4 class="text-center font-black text-xl uppercase tracking-tighter mb-4 border-b-4 border-text-ink pb-4">CHAPTER X</h4>
+          <p class="font-bold uppercase tracking-tight text-center">Of Contempts of the Lawful Authority of Public Servants</p>
+          <p class="opacity-40">187. Omission to assist public servant when bound by law to give assistance&hellip;</p>
+          <p class="font-bold leading-relaxed">
+            <span class="text-primary text-lg">188. Disobedience to order duly promulgated by public servant.&mdash;</span><br/><br/>
+            Whoever, knowing that, by an order promulgated by a public servant lawfully empowered to promulgate such order&hellip; shall be punished with simple imprisonment for a term which may extend to one month or with fine which may extend to two hundred rupees, or with both.
+          </p>
+          <p class="opacity-40">189. Threat of injury to public servant&hellip;</p>
+        </div>
+        <div class="absolute top-1/2 left-0 w-4 h-32 bg-primary -translate-y-1/2 -translate-x-full border-y-4 border-l-4 border-text-ink"></div>
+        <div class="absolute -top-8 -right-8 flex flex-col gap-4 rotate-12">
+          <span class="inline-flex items-center gap-2 px-4 py-2 bg-surface border-4 border-text-ink text-xs font-bold uppercase tracking-widest shadow-[4px_4px_0px_0px_#000000]">
+            <span class="material-symbols-outlined text-[16px]">image</span> OCR ALIGNED
+          </span>
+          <span class="inline-flex items-center gap-2 px-4 py-2 bg-primary border-4 border-text-ink text-xs font-bold text-surface uppercase tracking-widest shadow-[4px_4px_0px_0px_#000000]">
+            <span class="material-symbols-outlined text-[16px]">check_circle</span> VERIFIED
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-16 bg-text-ink text-surface px-8 py-5 flex flex-wrap items-center justify-between gap-4">
+      <span class="font-mono text-sm font-black uppercase tracking-widest">Source: The Gazette of India &mdash; page 142 &mdash; verification node us-east-alpha-09</span>
+      <a href="explorer.html" class="border-2 border-surface px-4 py-2 font-black uppercase text-xs tracking-widest hover:bg-primary hover:border-primary transition-colors">Inspect in graph &rarr;</a>
+    </div>
+  </div>
+</main>
+</body>
+</html>

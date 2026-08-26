@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>LEXGRAPH — Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet"/>
+<link href="assets/lex.css" rel="stylesheet"/>
+<script src="assets/lex.js"></script>
+</head>
+<body class="min-h-screen flex flex-col bg-background-light text-text-ink selection:bg-primary selection:text-surface">
+
+<main class="ml-16 flex-1 flex flex-col pt-36 pb-16 px-8 lg:px-16">
+  <div class="w-full max-w-[1500px] mx-auto">
+
+    <h1 class="font-heading text-5xl md:text-7xl lg:text-[84px] font-black uppercase tracking-tighter leading-[0.9] border-l-[12px] border-primary pl-8 mb-6">At a glance.</h1>
+    <p class="pl-8 lg:pl-11 text-lg font-medium text-muted max-w-3xl mb-16">LexGraph parses The Gazette of India into a verified knowledge graph you can query &mdash; every answer traced back to an exact page and section.</p>
+
+    <!-- Stat cards: data cards stay level, no rotation. -->
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-8">
+      <div class="bg-surface border-4 border-text-ink shadow-[8px_8px_0px_0px_#000000] p-6">
+        <p class="font-mono text-xs font-black uppercase tracking-widest text-muted mb-4">DOCUMENT_INDEXED</p>
+        <p class="font-heading text-2xl font-black uppercase tracking-tighter leading-tight">The Gazette of India</p>
+        <p class="font-mono text-sm font-bold uppercase tracking-widest mt-2">249 PAGES</p>
+      </div>
+      <div class="bg-surface border-4 border-text-ink shadow-[8px_8px_0px_0px_#000000] p-6">
+        <p class="font-mono text-xs font-black uppercase tracking-widest text-muted mb-4">GRAPH_NODES</p>
+        <p class="font-heading text-6xl font-black tracking-tighter">3,482</p>
+      </div>
+      <div class="bg-surface border-4 border-text-ink shadow-[8px_8px_0px_0px_#000000] p-6">
+        <p class="font-mono text-xs font-black uppercase tracking-widest text-muted mb-4">VERIFIED_CITATIONS</p>
+        <div class="flex items-end gap-3">
+          <p class="font-heading text-6xl font-black tracking-tighter">8,109</p>
+          <span class="material-symbols-outlined text-primary text-3xl mb-2">check_circle</span>
+        </div>
+      </div>
+      <div class="bg-surface border-4 border-text-ink shadow-[8px_8px_0px_0px_#000000] p-6">
+        <p class="font-mono text-xs font-black uppercase tracking-widest text-muted mb-4">LAST_SYNCED</p>
+        <p class="font-mono text-xl font-black uppercase tracking-tight leading-tight">2024-05-24<br/>14:00 UTC</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-12 mt-20">
+      <!-- Recent queries -->
+      <section class="lg:col-span-2">
+        <h2 class="font-heading text-3xl font-black uppercase tracking-tighter mb-6">Recent queries</h2>
+        <div id="recent" class="flex flex-col gap-4"></div>
+      </section>
+
+      <!-- Quick actions -->
+      <section>
+        <h2 class="font-heading text-3xl font-black uppercase tracking-tighter mb-6">Quick actions</h2>
+        <div class="flex flex-col gap-4">
+          <a href="chat.html" class="flex items-center gap-4 bg-text-ink text-surface p-6 font-black uppercase tracking-widest hover:bg-primary transition-colors">
+            <span class="material-symbols-outlined">chat</span> Ask a question
+          </a>
+          <a href="explorer.html" class="flex items-center gap-4 bg-text-ink text-surface p-6 font-black uppercase tracking-widest hover:bg-primary transition-colors">
+            <span class="material-symbols-outlined">hub</span> View knowledge graph
+          </a>
+          <a href="upload.html" class="flex items-center gap-4 bg-text-ink text-surface p-6 font-black uppercase tracking-widest hover:bg-primary transition-colors">
+            <span class="material-symbols-outlined">upload</span> Upload document
+          </a>
+        </div>
+      </section>
+    </div>
+
+    <hr class="border-0 border-t-4 border-text-ink mt-20"/>
+  </div>
+</main>
+
+<script>
+  var SEED = [
+    { q: "What is the penalty for disobeying a public servant's order?", persona: "LAWYER" },
+    { q: "Does section 188 apply to a shop kept open during a curfew?", persona: "MSME" },
+    { q: "Explain contempt of lawful authority in plain language", persona: "CITIZEN" },
+    { q: "Difference between section 187 and 188", persona: "STUDENT" }
+  ];
+  var rows = LEX.history().concat(SEED).slice(0, 5);
+  document.getElementById("recent").innerHTML = rows.map(function (r) {
+    return '<a href="chat.html?q=' + encodeURIComponent(r.q) + '" class="group flex items-center justify-between gap-6 bg-surface border-2 border-text-ink hover:border-4 p-5 transition-all">' +
+      '<span class="flex-1 font-bold leading-snug">' + LEX.esc(r.q) + "</span>" +
+      '<span class="bg-text-ink text-surface px-2 py-1 font-mono text-[11px] font-black uppercase tracking-widest shrink-0">' + LEX.esc(r.persona) + "</span>" +
+      '<span class="material-symbols-outlined text-primary shrink-0">arrow_forward</span></a>';
+  }).join("");
+</script>
+</body>
+</html>

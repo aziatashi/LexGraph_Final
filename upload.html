@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>LEXGRAPH — Feed the Archive</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet"/>
+<link href="assets/lex.css" rel="stylesheet"/>
+<script src="assets/lex.js"></script>
+</head>
+<body class="min-h-screen flex flex-col bg-background-light text-text-ink selection:bg-primary selection:text-surface">
+
+<main class="ml-16 flex-1 flex flex-col pt-36 pb-16 px-8 lg:px-16">
+  <div class="w-full max-w-[1500px] mx-auto">
+
+    <h1 class="font-heading text-5xl md:text-7xl lg:text-[84px] font-black uppercase tracking-tighter leading-[0.9] border-l-[12px] border-primary pl-8 mb-16">Feed the archive.</h1>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-start">
+
+      <!-- Drop zone -->
+      <section>
+        <label id="drop" for="file"
+          class="flex flex-col items-center justify-center text-center gap-4 border-4 border-dashed border-text-ink bg-surface p-12 min-h-[380px] cursor-pointer hover:border-primary transition-colors">
+          <span class="material-symbols-outlined text-6xl">upload_file</span>
+          <span class="font-heading text-2xl font-black uppercase tracking-tighter">Drop PDF here or click to browse</span>
+          <span class="font-mono text-xs font-bold uppercase tracking-widest text-muted">Supports: PDF &middot; Max 300 pages</span>
+          <span id="filename" class="font-mono text-xs font-black uppercase tracking-widest text-primary"></span>
+        </label>
+        <input id="file" type="file" accept="application/pdf" class="hidden"/>
+        <button id="go" class="w-full mt-8 bg-text-ink text-surface p-5 font-black uppercase tracking-widest border-2 border-text-ink hover:bg-primary hover:border-primary transition-colors">
+          Upload document
+        </button>
+      </section>
+
+      <!-- Document on file -->
+      <section class="relative pt-10 pr-10">
+        <div class="relative bg-surface border-4 border-text-ink shadow-[-16px_16px_0px_0px_#FF0000] rotate-2 p-8 lg:p-10">
+          <h2 class="font-heading text-3xl md:text-4xl font-black uppercase tracking-tighter border-b-4 border-text-ink pb-6 mb-6">The Gazette of India</h2>
+          <div class="font-mono text-xs text-justify leading-relaxed space-y-3 opacity-60">
+            <p>PART II &mdash; SECTION 3 &mdash; SUB-SECTION (i)</p>
+            <p>PUBLISHED BY AUTHORITY &middot; NEW DELHI</p>
+            <p>187. Omission to assist public servant when bound by law to give assistance&hellip;</p>
+            <p>188. Disobedience to order duly promulgated by public servant&hellip;</p>
+            <p>189. Threat of injury to public servant&hellip;</p>
+          </div>
+          <div class="border-t-4 border-text-ink mt-8 pt-6 font-mono text-xs font-black uppercase tracking-widest leading-relaxed">
+            PARSED: 100% &middot; GRAPH NODES: 3,482 &middot; LAST INDEXED: 2024-05-24
+          </div>
+
+          <div class="absolute -top-8 -right-8 flex flex-col gap-4 rotate-12">
+            <span class="inline-flex items-center gap-2 px-4 py-2 bg-surface border-4 border-text-ink text-xs font-bold uppercase tracking-widest shadow-[4px_4px_0px_0px_#000000]">
+              <span class="material-symbols-outlined text-[16px]">image</span> 249 PAGES &middot; OCR ALIGNED
+            </span>
+            <span class="inline-flex items-center gap-2 px-4 py-2 bg-primary border-4 border-text-ink text-xs font-bold text-surface uppercase tracking-widest shadow-[4px_4px_0px_0px_#000000]">
+              <span class="material-symbols-outlined text-[16px]">check_circle</span> VERIFIED
+            </span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="mt-24 bg-text-ink px-8 py-4">
+      <p class="font-mono text-sm font-black uppercase tracking-widest text-primary">
+        &#9888; One document per workspace &mdash; uploading a new file will replace the current index
+      </p>
+    </div>
+  </div>
+</main>
+
+<script>
+  var file = document.getElementById("file"), drop = document.getElementById("drop"), name = document.getElementById("filename");
+  file.addEventListener("change", function () {
+    name.textContent = file.files[0] ? "QUEUED: " + file.files[0].name : "";
+  });
+  ["dragover", "dragenter"].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("border-primary"); });
+  });
+  ["dragleave", "drop"].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("border-primary"); });
+  });
+  drop.addEventListener("drop", function (e) {
+    var f = e.dataTransfer.files[0];
+    if (f) { file.files = e.dataTransfer.files; name.textContent = "QUEUED: " + f.name; }
+  });
+  // Upload kicks off the ingestion pipeline view.
+  document.getElementById("go").addEventListener("click", function () { location.href = "pipeline.html"; });
+</script>
+</body>
+</html>

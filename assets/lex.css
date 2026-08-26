@@ -1,0 +1,37 @@
+/* LEXGRAPH — brutalist editorial. Tokens locked to the landing reference. */
+body {
+  font-family: 'Inter', Helvetica, sans-serif;
+  letter-spacing: -0.025em;
+}
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Inter', Helvetica, sans-serif;
+  letter-spacing: -0.05em;
+}
+/* Data readouts / terminal logs. System stack only, no extra font download. */
+.term { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+/* Global left rail: the rotated SEARCH bar, pinned to the far-left edge. */
+.rotated-search {
+  transform: rotate(-90deg) translateX(-100%);
+  transform-origin: top left;
+  width: 100vh;
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 50;
+}
+
+@keyframes blink { 0%, 49% { opacity: 1 } 50%, 100% { opacity: 0 } }
+.blink { animation: blink 1s steps(1) infinite; }
+
+@keyframes pulse-border {
+  0%, 100% { border-color: #FF0000; }
+  50%      { border-color: #FFFFFF; }
+}
+.pulse-border { animation: pulse-border 0.8s steps(1) infinite; }
+
+/* Citation chip hovers highlight the matching source span. */
+.citation-tag:hover { background-color: #000000; }
+.highlight-on { background-color: rgba(255,0,0,0.2); outline: 4px solid #FF0000; }
+
+.material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400; }

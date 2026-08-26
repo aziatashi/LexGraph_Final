@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>LEXGRAPH — Choose Your Lens</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet"/>
+<link href="assets/lex.css" rel="stylesheet"/>
+<script src="assets/lex.js"></script>
+</head>
+<body class="min-h-screen flex flex-col bg-background-light text-text-ink selection:bg-primary selection:text-surface">
+
+<main class="ml-16 flex-1 flex flex-col pt-36 pb-16 px-8 lg:px-16">
+  <div class="w-full max-w-[1500px] mx-auto">
+
+    <h1 class="font-heading text-5xl md:text-7xl lg:text-[84px] font-black uppercase tracking-tighter leading-[0.9] border-l-[12px] border-primary pl-8 mb-6">Who&rsquo;s asking today?</h1>
+    <p class="pl-8 lg:pl-11 text-lg font-medium text-muted uppercase tracking-tight mb-16">Answers, citations and depth adapt to your role.</p>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-10 lg:gap-14 px-2 lg:px-8">
+
+      <button data-lens="LAWYER" class="lens group relative text-left bg-surface border-4 border-text-ink shadow-[16px_16px_0px_0px_#000000] p-8 pb-20 -rotate-1 hover:-translate-y-1 transition-transform">
+        <span class="material-symbols-outlined text-5xl text-primary">gavel</span>
+        <h2 class="font-heading text-3xl font-black uppercase tracking-tighter mt-6 mb-4">Lawyer</h2>
+        <p class="font-medium leading-snug">Full statute text, cross-references, precedent trail.</p>
+        <span class="absolute bottom-0 right-0 size-14 bg-text-ink text-surface flex items-center justify-center group-hover:bg-primary transition-colors">
+          <span class="material-symbols-outlined">arrow_forward</span>
+        </span>
+      </button>
+
+      <button data-lens="STUDENT" class="lens group relative text-left bg-surface border-4 border-text-ink shadow-[16px_16px_0px_0px_#000000] p-8 pb-20 rotate-1 hover:-translate-y-1 transition-transform">
+        <span class="material-symbols-outlined text-5xl text-primary">menu_book</span>
+        <h2 class="font-heading text-3xl font-black uppercase tracking-tighter mt-6 mb-4">Student</h2>
+        <p class="font-medium leading-snug">Simplified breakdowns, definitions, study mode.</p>
+        <span class="absolute bottom-0 right-0 size-14 bg-text-ink text-surface flex items-center justify-center group-hover:bg-primary transition-colors">
+          <span class="material-symbols-outlined">arrow_forward</span>
+        </span>
+      </button>
+
+      <button data-lens="CITIZEN" class="lens group relative text-left bg-surface border-4 border-text-ink shadow-[16px_16px_0px_0px_#000000] p-8 pb-20 rotate-1 hover:-translate-y-1 transition-transform">
+        <span class="material-symbols-outlined text-5xl text-primary">person</span>
+        <h2 class="font-heading text-3xl font-black uppercase tracking-tighter mt-6 mb-4">Citizen</h2>
+        <p class="font-medium leading-snug">Plain-language answers, no jargon.</p>
+        <span class="absolute bottom-0 right-0 size-14 bg-text-ink text-surface flex items-center justify-center group-hover:bg-primary transition-colors">
+          <span class="material-symbols-outlined">arrow_forward</span>
+        </span>
+      </button>
+
+      <button data-lens="MSME" class="lens group relative text-left bg-surface border-4 border-text-ink shadow-[16px_16px_0px_0px_#000000] p-8 pb-20 -rotate-1 hover:-translate-y-1 transition-transform">
+        <span class="material-symbols-outlined text-5xl text-primary">factory</span>
+        <h2 class="font-heading text-3xl font-black uppercase tracking-tighter mt-6 mb-4">MSME Owner</h2>
+        <p class="font-medium leading-snug">Compliance-focused, action-oriented guidance.</p>
+        <span class="absolute bottom-0 right-0 size-14 bg-text-ink text-surface flex items-center justify-center group-hover:bg-primary transition-colors">
+          <span class="material-symbols-outlined">arrow_forward</span>
+        </span>
+      </button>
+    </div>
+
+    <div class="mt-20 bg-text-ink text-surface px-8 py-5 flex flex-wrap items-center justify-between gap-4">
+      <span class="font-mono text-sm font-black uppercase tracking-widest">Currently indexed: The Gazette of India &mdash; 249 pages</span>
+      <span class="inline-flex items-center gap-2 px-3 py-1 bg-primary text-surface text-xs font-bold uppercase tracking-widest">
+        <span class="material-symbols-outlined text-[16px]">check_circle</span> VERIFIED
+      </span>
+    </div>
+  </div>
+</main>
+
+<script>
+  document.querySelectorAll(".lens").forEach(function (card) {
+    card.addEventListener("click", function () {
+      LEX.setPersona(card.dataset.lens);
+      location.href = "dashboard.html";
+    });
+  });
+</script>
+</body>
+</html>

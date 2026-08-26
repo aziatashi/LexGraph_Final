@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>LEXGRAPH — Ask a Question</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet"/>
+<link href="assets/lex.css" rel="stylesheet"/>
+<script src="assets/lex.js"></script>
+</head>
+<body class="min-h-screen flex flex-col bg-background-light text-text-ink selection:bg-primary selection:text-surface">
+
+<main class="ml-16 flex-1 flex flex-col pt-36 pb-16 px-8 lg:px-12">
+  <div class="w-full max-w-[1600px] mx-auto">
+    <hr class="border-0 border-t-4 border-text-ink mb-10"/>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+
+      <!-- Answer -->
+      <section class="lg:col-span-7">
+        <span class="inline-block bg-text-ink text-surface px-3 py-1 text-xs font-bold uppercase tracking-widest mb-6">Your question</span>
+        <h1 id="question" class="font-heading text-4xl md:text-5xl font-black uppercase tracking-tighter leading-[0.95] mb-10"></h1>
+
+        <div id="callout" class="bg-surface border-l-8 border-text-ink shadow-[8px_8px_0px_0px_#000000] p-8 mb-10">
+          <h2 class="font-heading text-xl font-black uppercase tracking-tighter mb-5">In simple terms</h2>
+          <ul id="bullets" class="space-y-4"></ul>
+        </div>
+
+        <div id="body" class="text-lg leading-snug font-medium space-y-6"></div>
+
+        <h2 class="font-heading text-3xl font-black uppercase tracking-tighter mt-14 mb-5 border-l-[12px] border-primary pl-5">Deep dive</h2>
+        <div id="deep" class="text-lg leading-snug font-medium space-y-6"></div>
+      </section>
+
+      <!-- Evidence trail -->
+      <aside class="lg:col-span-5 lg:sticky lg:top-36 self-start">
+        <div class="flex items-center justify-between border-b-4 border-text-ink pb-4 mb-8">
+          <h2 class="font-heading text-2xl font-black uppercase tracking-tighter flex items-center gap-2">
+            <span class="material-symbols-outlined">hub</span> Evidence trail
+          </h2>
+          <a href="explorer.html" class="border-2 border-text-ink px-3 py-1 font-mono text-[11px] font-black uppercase tracking-widest hover:bg-primary hover:text-surface hover:border-primary transition-colors">Open graph</a>
+        </div>
+
+        <!-- Cards stay level; a thick rule links them. -->
+        <div class="flex flex-col items-stretch">
+          <div class="bg-surface border-2 border-text-ink shadow-[6px_6px_0px_0px_#000000] p-5">
+            <p class="font-mono text-[11px] font-black uppercase tracking-widest text-muted mb-2">USER QUERY</p>
+            <p id="ev-query" class="font-bold leading-snug"></p>
+          </div>
+          <div class="w-1 h-8 bg-text-ink mx-auto"></div>
+
+          <div class="bg-surface border-2 border-text-ink shadow-[6px_6px_0px_0px_#000000] p-5">
+            <div class="flex items-start justify-between gap-4 mb-2">
+              <p class="font-mono text-[11px] font-black uppercase tracking-widest text-muted">STATUTE</p>
+              <span class="inline-flex items-center gap-1 px-2 py-1 bg-primary text-surface text-[10px] font-bold uppercase tracking-widest">
+                <span class="material-symbols-outlined text-[13px]">check_circle</span> VERIFIED
+              </span>
+            </div>
+            <p class="font-heading text-2xl font-black uppercase tracking-tighter">&sect; 188</p>
+            <p class="font-medium leading-snug mt-2">Disobedience to order duly promulgated by public servant.</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 mt-0">
+            <div class="flex flex-col items-center"><div class="w-1 h-8 bg-text-ink"></div></div>
+            <div class="flex flex-col items-center"><div class="w-1 h-8 bg-text-ink"></div></div>
+
+            <div class="bg-surface border-2 border-text-ink shadow-[6px_6px_0px_0px_#000000] p-5">
+              <p class="font-mono text-[11px] font-black uppercase tracking-widest text-muted mb-2">DEFINITION</p>
+              <p class="font-bold leading-snug">Public servant</p>
+              <p class="font-medium text-sm leading-snug mt-1 text-muted">Person in the service or pay of the Government.</p>
+            </div>
+            <div class="bg-surface border-2 border-text-ink shadow-[6px_6px_0px_0px_#000000] p-5">
+              <p class="font-mono text-[11px] font-black uppercase tracking-widest text-muted mb-2">LEGAL REMEDY</p>
+              <p class="font-bold leading-snug">Penalty</p>
+              <p class="font-medium text-sm leading-snug mt-1 text-muted">&le; 1 month simple imprisonment, or &le; &#8377;200 fine, or both.</p>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="font-heading text-xl font-black uppercase tracking-tighter mt-12 mb-5">Primary sources</h3>
+        <div class="flex flex-col gap-3">
+          <div class="bg-surface border-2 border-text-ink border-l-4 p-4">
+            <p class="font-bold uppercase tracking-tight">The Gazette of India &mdash; p.142</p>
+            <p class="text-sm text-muted font-medium">Chapter X, section 188, full clause text.</p>
+          </div>
+          <div class="bg-surface border-2 border-text-ink border-l-4 p-4">
+            <p class="font-bold uppercase tracking-tight">The Gazette of India &mdash; p.118</p>
+            <p class="text-sm text-muted font-medium">Definition of &ldquo;public servant&rdquo;.</p>
+          </div>
+          <div class="bg-surface border-2 border-text-ink border-l-4 p-4">
+            <p class="font-bold uppercase tracking-tight">The Gazette of India &mdash; p.143</p>
+            <p class="text-sm text-muted font-medium">Prescribed penalty and enforcement forum.</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<script>
+(function () {
+  var DEFAULT_Q = "What is the penalty for disobeying a public servant's order?";
+  var q = LEX.param("q") || DEFAULT_Q;
+  LEX.logQuery(q);
+
+  var chip = '<span class="citation-tag inline-flex items-center px-2 py-1 bg-primary text-surface font-bold text-sm cursor-pointer transition-colors uppercase tracking-tight">&sect; 188</span>';
+
+  var ANSWERS = {
+    LAWYER: {
+      bullets: [
+        "Ingredients: a lawfully promulgated order, knowledge of it, and intentional disobedience.",
+        "Harm limb is satisfied by risk of obstruction, annoyance or injury — actual harm is not required.",
+        "Punishment: simple imprisonment up to one month, or fine up to two hundred rupees, or both."
+      ],
+      body: "Intentional disobedience of an order duly promulgated by a public servant is punishable under " + chip +
+            " where the disobedience causes, or tends to cause, obstruction, annoyance or injury to a person lawfully employed.",
+      deep: "The section sits in Chapter X, which deals with contempts of the lawful authority of public servants. It is read with section 187 (omission to assist) and with the general definition of \"public servant\". The mental element is knowledge of the order, not intent to cause harm; the harm limb is drafted in the alternative, so proof of a tendency to cause obstruction suffices. The enhanced limb applies where the disobedience endangers human life, health or safety."
+    },
+    STUDENT: {
+      bullets: [
+        "Three elements to memorise: valid order, knowledge, disobedience.",
+        "\"Tends to cause\" means you do not have to prove actual damage.",
+        "Compare with § 187 — that one punishes failing to help, this one punishes refusing to obey."
+      ],
+      body: "Breaking an order that a public servant lawfully issued is an offence under " + chip +
+            " if the disobedience causes, or could cause, obstruction, annoyance or injury.",
+      deep: "Study it as a chain: Chapter X → section 188 → penalty. The chapter groups offences against the lawful authority of public servants. Section 188 is the workhorse provision used for curfew and prohibitory orders. Note the phrase \"knowing that\" — knowledge of the order is what converts non-compliance into an offence. The penalty clause is deliberately small, which is why it is usually charged alongside other provisions."
+    },
+    CITIZEN: {
+      bullets: [
+        "If a government officer lawfully tells you not to do something and you know about it, ignoring it is an offence.",
+        "You can be charged even if nothing bad actually happened, as long as trouble was likely.",
+        "The punishment is up to one month in jail, or a fine of up to ₹200, or both."
+      ],
+      body: "If an official order was properly issued and you knew about it, breaking it is punishable under " + chip +
+            " — provided that breaking it caused, or was likely to cause, obstruction, annoyance or injury to someone doing their lawful job.",
+      deep: "In everyday terms: this is the section used when someone ignores a curfew, a prohibitory order, or an instruction issued by an officer with the authority to issue it. Two things matter — was the order lawfully issued, and did you know about it. If either is missing, the section does not apply. The penalty is small, but a charge under it usually comes with other charges attached."
+    },
+    MSME: {
+      bullets: [
+        "Check whether the order was issued by an officer with authority — that is your first compliance question.",
+        "Keep a dated record of every notice or order your premises receive; knowledge is an element of the offence.",
+        "Exposure is limited (≤ 1 month or ≤ ₹200), but non-compliance often triggers licensing action separately."
+      ],
+      body: "Where an order is lawfully promulgated and your business is aware of it, non-compliance is punishable under " + chip +
+            " if it causes or tends to cause obstruction, annoyance or injury to a person lawfully employed.",
+      deep: "Practical compliance: route every official order to a single owner in the business, log the date of receipt, and record the action taken. Because knowledge of the order is an element of the offence, an auditable receipt log is your primary defence. Where an order restricts operating hours or premises access, document the compliance step you took rather than the conclusion you reached — the statute looks at the act of disobedience, not at your interpretation of the order."
+    }
+  };
+
+  var a = ANSWERS[LEX.persona()] || ANSWERS.LAWYER;
+  document.getElementById("question").textContent = q;
+  document.getElementById("ev-query").textContent = q;
+  document.getElementById("bullets").innerHTML = a.bullets.map(function (b) {
+    return '<li class="flex gap-3"><span class="text-primary font-black shrink-0">&#10003;</span><span class="font-medium leading-snug">' + LEX.esc(b) + "</span></li>";
+  }).join("");
+  document.getElementById("body").innerHTML = "<p>" + a.body + "</p>";
+  document.getElementById("deep").innerHTML = "<p>" + LEX.esc(a.deep) + "</p>";
+})();
+</script>
+</body>
+</html>

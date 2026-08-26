@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>LEXGRAPH — Pipeline</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet"/>
+<link href="assets/lex.css" rel="stylesheet"/>
+<script src="assets/lex.js"></script>
+</head>
+<body data-theme="dark" class="min-h-screen flex flex-col bg-background-dark text-surface selection:bg-primary selection:text-surface">
+
+<main class="ml-16 flex-1 flex flex-col pt-32 pb-12 px-8 lg:px-12">
+  <div class="w-full max-w-[1600px] mx-auto flex-1 flex flex-col">
+
+    <!-- Status line -->
+    <div class="flex items-center gap-3 font-mono text-sm font-black uppercase tracking-widest mb-8">
+      <span id="status-dot" class="w-3 h-3 bg-primary inline-block blink"></span>
+      <span>PIPELINE_STATUS:</span>
+      <span id="status-text" class="text-primary">PROCESSING&hellip;</span>
+    </div>
+
+    <!-- 5-stage rail -->
+    <div id="rail" class="flex items-stretch mb-12 overflow-x-auto"></div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 flex-1 min-h-[460px]">
+      <!-- Graph canvas -->
+      <div class="lg:col-span-2 border-2 border-surface relative">
+        <span class="absolute top-0 left-0 bg-surface text-text-ink px-3 py-1 font-mono text-[11px] font-black uppercase tracking-widest z-10">GRAPH_WRITE_CANVAS</span>
+        <canvas id="graph" class="block w-full h-full"></canvas>
+      </div>
+
+      <!-- Live log console -->
+      <div class="border-2 border-surface flex flex-col min-h-[320px]">
+        <div class="bg-surface text-text-ink px-3 py-1 font-mono text-[11px] font-black uppercase tracking-widest">EVIDENCE_LOG</div>
+        <div id="log" class="term flex-1 overflow-hidden p-4 text-xs leading-relaxed flex flex-col justify-end gap-1"></div>
+      </div>
+    </div>
+
+    <!-- Counters -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-px bg-surface border-2 border-surface mt-8">
+      <div class="bg-background-dark p-6">
+        <p class="font-mono text-[11px] font-black uppercase tracking-widest text-muted mb-2">PAGES PARSED</p>
+        <p class="font-heading text-4xl font-black tracking-tighter"><span id="c-pages">0</span>/249</p>
+      </div>
+      <div class="bg-background-dark p-6">
+        <p class="font-mono text-[11px] font-black uppercase tracking-widest text-muted mb-2">NODES CREATED</p>
+        <p class="font-heading text-4xl font-black tracking-tighter text-primary"><span id="c-nodes">0</span></p>
+      </div>
+      <div class="bg-background-dark p-6">
+        <p class="font-mono text-[11px] font-black uppercase tracking-widest text-muted mb-2">RELATIONSHIPS</p>
+        <p class="font-heading text-4xl font-black tracking-tighter"><span id="c-rels">0</span></p>
+      </div>
+    </div>
+
+    <a id="done-link" href="explorer.html" class="hidden mt-8 bg-primary text-surface text-center p-5 font-black uppercase tracking-widest hover:bg-surface hover:text-primary transition-colors">
+      Open knowledge graph explorer &rarr;
+    </a>
+  </div>
+</main>
+
+<script>
+(function () {
+  var STAGES = ["PDF INGEST", "OCR + CHUNKING", "ENTITY EXTRACTION", "EMBEDDING", "NEO4J GRAPH WRITE"];
+  var TOTAL_MS = 14000;                 // full run length
+  var PAGES = 249, NODES = 3482, RELS = 8109;
+  var LABELS = ["SECTION 188", "CHAPTER X", "PUBLIC SERVANT", "PENALTY CLAUSE", "SECTION 187", "OBSTRUCTION"];
+  var LOG_LINES = [
+    "> OPENING gazette_of_india.pdf (249p)",
+    "> OCR PASS: page 001-064 ALIGNED",
+    "> CHUNKING: 1,204 segments",
+    "> ENTITY: Public_Servant",
+    "> NODE CREATED: Section_188",
+    "> RELATIONSHIP: DEFINES -> Penalty",
+    "> VERIFIED AGAINST SOURCE PAGE 142",
+    "> EMBEDDING: batch 12/48",
+    "> NODE CREATED: Chapter_X",
+    "> RELATIONSHIP: CONTAINS -> Section_187",
+    "> ENTITY: Obstruction",
+    "> NEO4J WRITE: tx committed",
+    "> VERIFIED AGAINST SOURCE PAGE 143",
+    "> NODE CREATED: Penalty_Clause",
+    "> RELATIONSHIP: PUNISHABLE_BY -> Fine_200",
+    "> INDEX FLUSH: OK"
+  ];
+
+  // ---- stage rail -------------------------------------------------------
+  var rail = document.getElementById("rail");
+  rail.innerHTML = STAGES.map(function (s, i) {
+    return (i ? '<div class="flex-1 self-center h-1 bg-surface min-w-[24px]"></div>' : "") +
+      '<div data-stage="' + i + '" class="shrink-0 border-2 border-surface px-4 py-3 text-center min-w-[150px]">' +
+      '<div class="font-mono text-[11px] font-black uppercase tracking-widest">' + String(i + 1).padStart(2, "0") + "</div>" +
+      '<div class="font-heading text-sm font-black uppercase tracking-tighter mt-1">' + s + "</div>" +
+      '<div class="stage-mark font-mono text-[11px] font-black mt-1">&nbsp;</div></div>';
+  }).join("");
+  var stageEls = rail.querySelectorAll("[data-stage]");
+
+  function paintStages(active) {
+    stageEls.forEach(function (el, i) {
+      var mark = el.querySelector(".stage-mark");
+      el.className = "shrink-0 border-2 px-4 py-3 text-center min-w-[150px] " +
+        (i < active ? "border-primary bg-primary text-surface"
+                    : i === active ? "border-primary pulse-border"
+                    : "border-surface");
+      mark.innerHTML = i < active ? "&#10003; DONE" : i === active ? "ACTIVE" : "&nbsp;";
+    });
+  }
+
+  // ---- canvas graph -----------------------------------------------------
+  var cv = document.getElementById("graph"), ctx = cv.getContext("2d");
+  var nodes = [];
+  function fit() {
+    cv.width = cv.clientWidth;
+    cv.height = cv.clientHeight;
+    draw();
+  }
+  function addNode() {
+    var pad = 40;
+    var n = {
+      x: pad + Math.random() * (cv.width - pad * 2),
+      y: pad + Math.random() * (cv.height - pad * 2),
+      r: 3 + Math.random() * 9,
+      born: performance.now(),
+      label: nodes.length < LABELS.length ? LABELS[nodes.length] : null,
+      link: nodes.length ? (Math.random() * nodes.length) | 0 : -1
+    };
+    nodes.push(n);
+    if (nodes.length > 90) nodes.shift();
+  }
+  function draw() {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    var now = performance.now();
+    // edges
+    ctx.lineWidth = 1;
+    nodes.forEach(function (n) {
+      var t = nodes[n.link];
+      if (!t) return;
+      ctx.strokeStyle = "rgba(255,255,255,0.35)";
+      ctx.beginPath();
+      ctx.moveTo(n.x, n.y);
+      ctx.lineTo(t.x, t.y);
+      ctx.stroke();
+    });
+    // nodes — freshly written ones stay red for a moment
+    nodes.forEach(function (n) {
+      var fresh = now - n.born < 1600;
+      ctx.fillStyle = fresh ? "#FF0000" : "#FFFFFF";
+      if (n.r > 8) {
+        ctx.fillRect(n.x - n.r, n.y - n.r, n.r * 2, n.r * 2);
+      } else {
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (n.label) {
+        ctx.fillStyle = fresh ? "#FF0000" : "#FFFFFF";
+        ctx.font = "700 10px Inter, sans-serif";
+        ctx.fillText(n.label, n.x + n.r + 6, n.y + 3);
+      }
+    });
+  }
+
+  // ---- run --------------------------------------------------------------
+  var log = document.getElementById("log");
+  var cPages = document.getElementById("c-pages"), cNodes = document.getElementById("c-nodes"), cRels = document.getElementById("c-rels");
+  var start = performance.now(), logIdx = 0, nextLog = 0, nextNode = 0, finished = false;
+
+  function pushLog(text) {
+    var line = document.createElement("div");
+    line.textContent = text;
+    line.className = text.indexOf("VERIFIED") > -1 ? "text-primary font-bold" : "text-surface";
+    log.appendChild(line);
+    while (log.childElementCount > 14) log.removeChild(log.firstChild);
+  }
+
+  function frame(now) {
+    var p = Math.min(1, (now - start) / TOTAL_MS);
+    paintStages(Math.min(STAGES.length - 1, Math.floor(p * STAGES.length)));
+    cPages.textContent = Math.round(p * PAGES).toLocaleString();
+    cNodes.textContent = Math.round(p * NODES).toLocaleString();
+    cRels.textContent = Math.round(p * RELS).toLocaleString();
+
+    if (now > nextNode) { addNode(); nextNode = now + 160; }
+    if (now > nextLog) { pushLog(LOG_LINES[logIdx++ % LOG_LINES.length]); nextLog = now + 700; }
+    draw();
+
+    if (p < 1) { requestAnimationFrame(frame); }
+    else if (!finished) {
+      finished = true;
+      paintStages(STAGES.length);          // all complete
+      document.getElementById("status-text").textContent = "COMPLETE";
+      document.getElementById("status-dot").classList.remove("blink");
+      pushLog("> PIPELINE COMPLETE. GRAPH READY.");
+      document.getElementById("done-link").classList.remove("hidden");
+    }
+  }
+
+  window.addEventListener("resize", fit);
+  window.addEventListener("load", function () { fit(); requestAnimationFrame(frame); });
+})();
+</script>
+</body>
+</html>
