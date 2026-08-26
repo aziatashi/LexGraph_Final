@@ -87,6 +87,7 @@ var LEX = (function () {
       '<span data-persona-label class="' +
       (dark ? "bg-surface text-text-ink" : "bg-text-ink text-surface") +
       ' px-3 py-1 text-xs font-black uppercase tracking-widest">' + persona() + ' MODE</span>' +
+      '<a href="persona.html" title="Change lens" class="material-symbols-outlined hover:text-primary transition-colors">settings</a>' +
       '<a class="text-sm font-bold hover:text-primary uppercase tracking-tight hidden md:inline" href="verify.html">How verification works</a>' +
       '<button id="lex-index-btn" class="border-2 ' + (dark ? "border-surface" : "border-text-ink") +
       ' px-3 py-1 text-xs font-black uppercase tracking-widest hover:bg-primary hover:text-surface hover:border-primary transition-colors">INDEX</button>' +
